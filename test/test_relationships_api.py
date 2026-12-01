@@ -7,7 +7,11 @@ import pytest
 
 from py_jama_client.apis.items_api import ItemsAPI
 from py_jama_client.apis.relationships_api import RelationshipsAPI
-from py_jama_client.constants import DEFAULT_RETRY_AFTER_SECONDS, MAX_THROTTLE_WAITS
+from py_jama_client.constants import (
+    DEFAULT_ALLOWED_LASTID_RESULTS_PER_PAGE,
+    DEFAULT_RETRY_AFTER_SECONDS,
+    MAX_THROTTLE_WAITS,
+)
 from py_jama_client.exceptions import (
     APIException,
     CoreException,
@@ -438,7 +442,7 @@ def test_get_relationships_other_400_does_not_switch_to_last_id():
     client.get_all.assert_called_once()
 
 
-@pytest.mark.parametrize("size", [0, 51])
+@pytest.mark.parametrize("size", [0, DEFAULT_ALLOWED_LASTID_RESULTS_PER_PAGE + 1])
 def test_get_all_lastid_rejects_page_size_out_of_range(size):
     api, _ = offline_relationships_api()
     with pytest.raises(ValueError):

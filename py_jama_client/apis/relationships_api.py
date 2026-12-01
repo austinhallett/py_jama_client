@@ -16,6 +16,7 @@ from py_jama_client.apis._include import with_include, with_query
 from py_jama_client.apis._path import segment
 from py_jama_client.client import JamaClient, bound_retry_after
 from py_jama_client.constants import (
+    DEFAULT_ALLOWED_LASTID_RESULTS_PER_PAGE,
     DEFAULT_ALLOWED_RESULTS_PER_PAGE,
     MAX_THROTTLE_WAITS,
 )
@@ -43,7 +44,7 @@ class RelationshipsAPI:
         *,
         params: dict | None = None,
         include: list[str] | None = None,
-        allowed_results_per_page=DEFAULT_ALLOWED_RESULTS_PER_PAGE,
+        allowed_results_per_page: int | None = None,
         **kwargs,
     ):
         """
@@ -80,14 +81,18 @@ class RelationshipsAPI:
             return self.get_all_lastid(
                 resource_path,
                 params,
-                allowed_results_per_page=allowed_results_per_page,
+                allowed_results_per_page=(
+                    allowed_results_per_page or DEFAULT_ALLOWED_LASTID_RESULTS_PER_PAGE
+                ),
                 **kwargs,
             )
         else:
             return self.client.get_all(
                 resource_path,
                 params,
-                allowed_results_per_page=allowed_results_per_page,
+                allowed_results_per_page=(
+                    allowed_results_per_page or DEFAULT_ALLOWED_RESULTS_PER_PAGE
+                ),
                 **kwargs,
             )
 
@@ -95,7 +100,7 @@ class RelationshipsAPI:
         self,
         resource_path: str,
         params: dict | None = None,
-        allowed_results_per_page=DEFAULT_ALLOWED_RESULTS_PER_PAGE,
+        allowed_results_per_page=DEFAULT_ALLOWED_LASTID_RESULTS_PER_PAGE,
         **kwargs,
     ):
         """
@@ -105,8 +110,14 @@ class RelationshipsAPI:
         Returns a single JSON array with all of the retrieved items.
         """
 
-        if allowed_results_per_page < 1 or allowed_results_per_page > 50:
-            raise ValueError("Allowed results per page must be between 1 and 50")
+        if (
+            allowed_results_per_page < 1
+            or allowed_results_per_page > DEFAULT_ALLOWED_LASTID_RESULTS_PER_PAGE
+        ):
+            raise ValueError(
+                "Allowed results per page must be between 1 and "
+                f"{DEFAULT_ALLOWED_LASTID_RESULTS_PER_PAGE}"
+            )
 
         last_id = 0
         throttle_waits = 0
@@ -164,7 +175,7 @@ class RelationshipsAPI:
         resource_path: str,
         last_id: int,
         params: dict | None = None,
-        allowed_results_per_page=DEFAULT_ALLOWED_RESULTS_PER_PAGE,
+        allowed_results_per_page=DEFAULT_ALLOWED_LASTID_RESULTS_PER_PAGE,
         **kwargs,
     ):
         """
